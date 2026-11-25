@@ -1,4 +1,5 @@
-import { resend } from "@/lib/resend";
+import { transporter } from "@/lib/nodemailer";
+import { render } from "@react-email/render";
 import { VerificationEmail } from "../../email/VerificationEmail";
 import { ApiResponse } from "@/types/Apiresponse";
 
@@ -8,24 +9,25 @@ export async function sendverificationEmail(
     verifyCode: string,
 ): Promise<ApiResponse> {
     try {
-        // Bug Fix: Resend SDK returns { data, error } — it does NOT throw on failure.
-        // We must destructure and check the error object explicitly.
-        const { error } = await resend.emails.send({
-            from: 'Acme <onboarding@resend.dev>',
+        const emailHtml = await render(
+            VerificationEmail({ username, otp: verifyCode })
+        );
+        const emailText = await render(
+            VerificationEmail({ username, otp: verifyCode }),
+            { plainText: true }
+        );
+
+        await transporter.sendMail({
+            from: `"Mystery Message" <${process.env.GMAIL_USER}>`,
             to: email,
-            subject: 'Mystery Verification Code',
-            react: VerificationEmail({ username, otp: verifyCode }),
+            subject: "Mystery Verification Code",
+            html: emailHtml,
+            text: emailText,
         });
 
-        if (error) {
-            console.error("Resend error:", error);
-            return { success: false, message: error.message };
-        }
-
-        // Bug Fix: Was returning success: false even on success — now correctly returns true.
-        return { success: true, message: 'Verification email sent successfully' };
+        return { success: true, message: "Verification email sent successfully" };
     } catch (emailError) {
         console.error("Error sending verification email", emailError);
-        return { success: false, message: 'Failed to send verification email' };
+        return { success: false, message: "Failed to send verification email" };
     }
 }
