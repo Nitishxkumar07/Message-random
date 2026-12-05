@@ -142,12 +142,12 @@ const Page = () => {
                     </form>
 
                     <p className="mt-6 border-t border-slate-100 pt-6 text-center text-sm text-slate-500">
-                        To Create Account{' '}
+                        To Create Account {' '}
                         <Link
                             href="/sign-up"
                             className="font-medium text-slate-900 underline-offset-4 hover:underline"
                         >
-                            Signup
+                            Sign Up
                         </Link>
                     </p>
                 </section>

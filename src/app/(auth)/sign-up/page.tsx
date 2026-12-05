@@ -169,7 +169,7 @@ const page = () => {
                     </form>
                     <div className="mt-6 border-t border-slate-100 pt-6 text-center">
                         <p className="text-sm text-slate-500">Already a member?{' '}
-                            <Link href={'/sign-in'} className="font-medium text-slate-900 underline-offset-4 transition hover:underline">Signin</Link>
+                            <Link href={'/sign-in'} className="font-medium text-slate-900 underline-offset-4 transition hover:underline">Sign in</Link>
                         </p>
                     </div>
                 </div>
