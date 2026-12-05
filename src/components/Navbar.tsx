@@ -25,7 +25,10 @@ const Navbar = () => {
                                 <Button onClick={() => signOut()} className="h-9 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">Logout</Button>
                             </div>
                         ) : (
-                            <Link href={'/sign-in'}><Button className="h-9 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">Login</Button></Link>
+                            <div className="flex items-center gap-3 sm:gap-4">
+                                <Link href={'/sign-in'}><Button className="h-9 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">Login</Button></Link>
+                                <Link href={'/sign-up'}><Button className="h-9 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]">Sign Up</Button></Link>
+                            </div>
                         )
                     }
                 </div>
