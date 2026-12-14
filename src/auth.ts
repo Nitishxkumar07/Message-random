@@ -1,63 +1,69 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { dbConnect } from "@/lib/dbConnect";
 import UserModel from "@/model/User";
 import { authConfig } from "./auth.config";
 
+// Custom errors so the client receives a real message via `code`
+class LoginError extends CredentialsSignin {
+  constructor(message: string) {
+    super();
+    this.code = message;
+  }
+}
+
 /**
- * Full Node.js auth config — used by API routes and Server Components.
- * Spreads the Edge-safe authConfig and overrides the Credentials provider
- * with the real authorize() function (bcrypt + mongoose).
+ * Full Node.js auth config, used by API routes and Server Components.
+ * Spreads the Edge-safe authConfig and adds the Credentials provider
+ * with the real authorize() (bcrypt + mongoose).
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
-    ...authConfig,
-    providers: [
-        Credentials({
-            name: "Credentials",
-            credentials: {
-                identifier: { label: "Email or Username", type: "text" },
-                password: { label: "Password", type: "password" },
-            },
-            async authorize(credentials): Promise<any> {
-                if (!credentials?.identifier || !credentials?.password) {
-                    throw new Error("Email/username and password are required");
-                }
+  ...authConfig,
+  providers: [
+    Credentials({
+      name: "Credentials",
+      credentials: {
+        identifier: { label: "Email or Username", type: "text" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        const identifier = credentials?.identifier as string | undefined;
+        const password = credentials?.password as string | undefined;
 
-                await dbConnect();
+        if (!identifier || !password) {
+          throw new LoginError("Email/username and password are required");
+        }
 
-                const user = await UserModel.findOne({
-                    $or: [
-                        { email: credentials.identifier },
-                        { username: credentials.identifier },
-                    ],
-                });
+        await dbConnect();
 
-                if (!user) {
-                    throw new Error("User not found");
-                }
+        const user = await UserModel.findOne({
+          $or: [{ email: identifier }, { username: identifier }],
+        });
 
-                if (!user.isVerified) {
-                    throw new Error("Please verify your account before login");
-                }
+        if (!user) {
+          throw new LoginError("User not found");
+        }
 
-                const isPasswordCorrect = await bcrypt.compare(
-                    credentials.password as string,
-                    user.password
-                );
+        if (!user.isVerified) {
+          throw new LoginError("Please verify your account before login");
+        }
 
-                if (!isPasswordCorrect) {
-                    throw new Error("Incorrect password");
-                }
+        const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
-                return {
-                    _id: user._id.toString(),
-                    email: user.email,
-                    username: user.username,
-                    isVerified: user.isVerified,
-                    isAcceptingMessages: user.isAcceptingMessages,
-                };
-            },
-        }),
-    ],
+        if (!isPasswordCorrect) {
+          throw new LoginError("Incorrect password");
+        }
+
+        return {
+          id: String(user._id), // required by NextAuth's User type
+          _id: String(user._id),
+          email: user.email,
+          username: user.username,
+          isVerified: user.isVerified,
+          isAcceptingMessages: user.isAcceptingMessages,
+        };
+      },
+    }),
+  ],
 });
