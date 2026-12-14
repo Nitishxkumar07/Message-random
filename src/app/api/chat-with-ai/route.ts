@@ -1,6 +1,5 @@
 // src/app/api/chat-with-ai/route.ts
 import { GoogleGenAI } from "@google/genai";
-import { auth } from "@/auth";
 
 const MODEL = "gemini-3.5-flash-lite";
 
@@ -49,11 +48,6 @@ function refusalFrom(raw: string) {
 }
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user) {
-    return Response.json({ answer: "Please sign in to ask a question." }, { status: 401 });
-  }
-
   if (!ai) {
     console.error("No API key found. Set GEMINI_API_KEY in .env.local and restart the dev server.");
     return Response.json({ answer: "The assistant is not configured yet." }, { status: 500 });

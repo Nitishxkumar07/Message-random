@@ -4,6 +4,7 @@ import "./globals.css";
 import AuthProvider from "@/context/AuthProvider";
 import { Toaster } from "@/components/ui/toast";
 import Navbar from "@/components/Navbar";
+import ChatSidebar from "@/components/Chatsidebar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <body className="min-h-full flex flex-col">
           <Navbar/>
           {children}
+          <ChatSidebar/>
           <Toaster/>
         </body>
       </AuthProvider>
